@@ -1,0 +1,60 @@
+name: FocusTime
+
+options:
+  bundleIdPrefix: com.focustime
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    # Build & run locally without an Apple Developer account (ad-hoc signing).
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  FocusTime:
+    type: application
+    platform: macOS
+    sources:
+      - path: FocusTime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.focustime.FocusTime
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: FocusTime
+        INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.productivity"
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Copyright © 2026 FocusTime"
+        CODE_SIGN_ENTITLEMENTS: FocusTime/FocusTime.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_STRICT_CONCURRENCY: complete
+
+  FocusTimeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: FocusTimeTests
+    dependencies:
+      - target: FocusTime
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.focustime.FocusTimeTests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_STRICT_CONCURRENCY: complete
+
+schemes:
+  FocusTime:
+    build:
+      targets:
+        FocusTime: all
+        FocusTimeTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - FocusTimeTests
