@@ -1,8 +1,10 @@
 import SwiftUI
+import KeyboardShortcuts
 
 /// Preferences window (⌘,) for editing durations and behavior.
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
+    @State private var launchAtLogin = LoginItemService.isEnabled
 
     var body: some View {
         @Bindable var settings = settings
@@ -30,6 +32,14 @@ struct SettingsView: View {
             Section("Behavior") {
                 Toggle("Auto-start next phase", isOn: $settings.autoStartNextPhase)
                 Toggle("Play sound on phase change", isOn: $settings.playSound)
+            }
+
+            Section("System") {
+                Toggle("Launch at login", isOn: $launchAtLogin)
+                    .onChange(of: launchAtLogin) { _, enabled in
+                        LoginItemService.setEnabled(enabled)
+                    }
+                KeyboardShortcuts.Recorder("Global start/pause:", name: .toggleTimer)
             }
         }
         .formStyle(.grouped)

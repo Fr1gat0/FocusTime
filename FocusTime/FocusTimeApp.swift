@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import KeyboardShortcuts
 
 @main
 struct FocusTimeApp: App {
@@ -54,6 +55,17 @@ struct FocusTimeApp: App {
 
             self.container = created
             NotificationService.shared.requestAuthorization()
+
+            // Prevent display sleep while focusing (released on pause/break/complete).
+            let displaySleep = DisplaySleepCoordinator()
+            engine.onRunStateChanged = { isRunning, phase in
+                displaySleep.update(preventing: isRunning && phase.isWork)
+            }
+
+            // Global start/pause hotkey (key assigned by the user in Settings).
+            KeyboardShortcuts.onKeyDown(for: .toggleTimer) {
+                MainActor.assumeIsolated { engine.toggle() }
+            }
         }
 
         _settings = State(initialValue: settings)
@@ -82,10 +94,9 @@ struct FocusTimeApp: App {
             MenuBarView()
                 .environment(engine)
         } label: {
-            // The menu bar shows the live countdown while running, the app
-            // glyph otherwise.
+            // A progress ring while running, the app glyph otherwise.
             if engine.isRunning {
-                Text(engine.timeString)
+                Image(nsImage: MenuBarIcon.ring(progress: engine.progress))
             } else {
                 Image(systemName: "timer")
             }
