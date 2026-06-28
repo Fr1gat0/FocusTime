@@ -41,6 +41,12 @@ final class FocusSession {
 
     /// Lightweight, container-free view of this record for pure stats functions.
     var record: SessionRecord {
-        SessionRecord(kind: kind, endedAt: endedAt, completed: completed)
+        SessionRecord(
+            kind: kind,
+            endedAt: endedAt,
+            completed: completed,
+            seconds: plannedSeconds,
+            projectName: project?.name
+        )
     }
 }

@@ -15,6 +15,7 @@ final class AppSettings {
     var sessionsPerLongBreak: Int { didSet { defaults.set(sessionsPerLongBreak, forKey: Keys.sessionsPerLongBreak) } }
     var autoStartNextPhase: Bool { didSet { defaults.set(autoStartNextPhase, forKey: Keys.autoStart) } }
     var playSound: Bool { didSet { defaults.set(playSound, forKey: Keys.playSound) } }
+    var dailyGoal: Int { didSet { defaults.set(dailyGoal, forKey: Keys.dailyGoal) } }
 
     private let defaults: UserDefaults
 
@@ -27,6 +28,7 @@ final class AppSettings {
             Keys.sessionsPerLongBreak: 4,
             Keys.autoStart: true,
             Keys.playSound: true,
+            Keys.dailyGoal: 8,
         ])
         // Property observers don't fire for assignments inside init, so these
         // reads won't write back to defaults.
@@ -36,6 +38,7 @@ final class AppSettings {
         sessionsPerLongBreak = defaults.integer(forKey: Keys.sessionsPerLongBreak)
         autoStartNextPhase = defaults.bool(forKey: Keys.autoStart)
         playSound = defaults.bool(forKey: Keys.playSound)
+        dailyGoal = defaults.integer(forKey: Keys.dailyGoal)
     }
 
     /// Duration of a phase in seconds, clamped to at least 1 minute.
@@ -54,5 +57,6 @@ final class AppSettings {
         static let sessionsPerLongBreak = "sessionsPerLongBreak"
         static let autoStart = "autoStartNextPhase"
         static let playSound = "playSound"
+        static let dailyGoal = "dailyGoal"
     }
 }
