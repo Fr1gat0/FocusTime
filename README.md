@@ -7,6 +7,12 @@ and **SwiftData** as a portfolio-quality starter project for iOS/macOS developer
 ![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue)
 ![Swift](https://img.shields.io/badge/Swift-6-orange)
 
+## Screenshots
+
+| Timer | Insights | Projects |
+|:---:|:---:|:---:|
+| ![Timer](docs/screenshots/timer.png) | ![Insights](docs/screenshots/stats.png) | ![Projects](docs/screenshots/projects.png) |
+
 ## Features
 
 - ⏱️ **Pomodoro cycle** — focus → short break → long break, with automatic advance.

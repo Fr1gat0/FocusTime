@@ -1,0 +1,82 @@
+name: Notarize
+
+# Manual-only signed + notarized build. Requires a paid Apple Developer account
+# and the secrets listed in docs/DISTRIBUTION.md. Does nothing until those exist.
+on:
+  workflow_dispatch:
+
+jobs:
+  notarize:
+    name: Signed & notarized build
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify secrets are configured
+        env:
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          if [ -z "$IDENTITY" ]; then
+            echo "::error::Signing secrets not configured. See docs/DISTRIBUTION.md."
+            exit 1
+          fi
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install tools
+        run: brew install xcodegen xcbeautify
+
+      - name: Import signing certificate
+        env:
+          CERT_P12: ${{ secrets.APPLE_CERTIFICATE_P12 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN=build.keychain
+          KEYCHAIN_PW=$(uuidgen)
+          security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN"
+          echo "$CERT_P12" | base64 --decode > cert.p12
+          security import cert.p12 -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PW" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain
+          rm cert.p12
+
+      - name: Build (Release)
+        run: |
+          set -o pipefail
+          xcodegen generate
+          xcodebuild build \
+            -scheme FocusTime -configuration Release \
+            -destination 'platform=macOS' -derivedDataPath build \
+            | xcbeautify
+
+      - name: Sign with Developer ID (hardened runtime)
+        env:
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: |
+          APP="build/Build/Products/Release/FocusTime.app"
+          codesign --force --deep --options runtime --timestamp --sign "$IDENTITY" "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+
+      - name: Notarize & staple
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          APP="build/Build/Products/Release/FocusTime.app"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" FocusTime.zip
+          xcrun notarytool submit FocusTime.zip \
+            --apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password "$APP_PASSWORD" --wait
+          xcrun stapler staple "$APP"
+          ditto -c -k --sequesterRsrc --keepParent "$APP" FocusTime.zip
+
+      - name: Upload notarized app
+        uses: actions/upload-artifact@v4
+        with:
+          name: FocusTime-notarized
+          path: FocusTime.zip
