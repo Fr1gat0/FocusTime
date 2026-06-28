@@ -3,6 +3,7 @@
 A native macOS Pomodoro timer that lives in your menu bar. Built with **SwiftUI**
 and **SwiftData** as a portfolio-quality starter project for iOS/macOS developers.
 
+[![CI](https://github.com/Fr1gat0/FocusTime/actions/workflows/ci.yml/badge.svg)](https://github.com/Fr1gat0/FocusTime/actions/workflows/ci.yml)
 ![Platform](https://img.shields.io/badge/platform-macOS%2014%2B-blue)
 ![Swift](https://img.shields.io/badge/Swift-6-orange)
 
@@ -59,6 +60,23 @@ FocusTimeTests/            # Swift Testing unit tests (engine + stats)
   without any UI or database.
 - **Persistence split:** lightweight preferences use `UserDefaults`; queryable
   session history uses SwiftData.
+
+## Continuous integration
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on every
+push and pull request to `main`:
+
+- **Build & Test** — generates the project with XcodeGen and runs the full test suite.
+- **Release build** — on a version tag (`vX.Y.Z`) or a manual run, builds the Release
+  configuration, zips `FocusTime.app`, uploads it as a workflow artifact, and (for tags)
+  publishes a GitHub Release with the zip attached.
+
+Cut a release:
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ## Ideas for v2
 
