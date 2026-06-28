@@ -22,6 +22,11 @@ struct SettingsView: View {
                         value: $settings.sessionsPerLongBreak, in: 2...10)
             }
 
+            Section("Goal") {
+                Stepper("Daily goal: \(settings.dailyGoal) sessions",
+                        value: $settings.dailyGoal, in: 1...30)
+            }
+
             Section("Behavior") {
                 Toggle("Auto-start next phase", isOn: $settings.autoStartNextPhase)
                 Toggle("Play sound on phase change", isOn: $settings.playSound)
