@@ -19,6 +19,14 @@ final class TimerEngine {
     /// history and posts a notification. Not called on manual skip/reset.
     var onSessionCompleted: (@MainActor (_ finished: Phase, _ next: Phase, _ planned: Int, _ start: Date, _ end: Date) -> Void)?
 
+    /// Fired whenever the running state or phase changes. Used to drive
+    /// side effects like preventing display sleep during focus.
+    var onRunStateChanged: (@MainActor (_ isRunning: Bool, _ phase: Phase) -> Void)?
+
+    private func notifyRunStateChanged() {
+        onRunStateChanged?(isRunning, phase)
+    }
+
     private let settings: AppSettings
     private var ticker: Timer?
     private var phaseEndDate: Date?
@@ -51,6 +59,7 @@ final class TimerEngine {
         if currentPhaseStart == nil { currentPhaseStart = Date() }
         phaseEndDate = Date().addingTimeInterval(TimeInterval(remaining))
         startTicker()
+        notifyRunStateChanged()
     }
 
     func pause() {
@@ -59,6 +68,7 @@ final class TimerEngine {
         ticker?.invalidate()
         ticker = nil
         phaseEndDate = nil
+        notifyRunStateChanged()
     }
 
     func toggle() { isRunning ? pause() : start() }
@@ -122,7 +132,9 @@ final class TimerEngine {
         }
 
         if settings.autoStartNextPhase {
-            start()
+            start() // notifies run-state change itself
+        } else {
+            notifyRunStateChanged()
         }
     }
 

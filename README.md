@@ -10,11 +10,15 @@ and **SwiftData** as a portfolio-quality starter project for iOS/macOS developer
 ## Features
 
 - ⏱️ **Pomodoro cycle** — focus → short break → long break, with automatic advance.
-- 🍫 **Menu bar** — live countdown in the menu bar with quick start / pause / skip.
+- 🍫 **Menu bar** — animated progress ring in the menu bar with quick start / pause / skip.
+- 📁 **Projects** — tag each focus session with a project + note; manage projects with colors.
 - ⚙️ **Custom durations** — configure focus, break lengths, and the long-break cadence.
 - 🔔 **Notifications + sound** — get alerted (and chimed) at every phase change.
-- 📊 **Stats** — today's count, current daily streak, and a 7-day chart (Swift Charts),
-  persisted with SwiftData.
+- 📊 **Insights** — daily goal ring, current & longest streak, total focus time, a 7-day
+  chart, a 12-week contribution heatmap, and a per-project breakdown (Swift Charts +
+  SwiftData).
+- 🖥️ **Native macOS** — launch at login, a configurable global start/pause hotkey, and
+  keep-display-awake during focus.
 - 🌗 **Light/dark mode**, keyboard shortcuts (Space = start/pause, R = reset),
   and VoiceOver labels.
 
@@ -24,6 +28,8 @@ and **SwiftData** as a portfolio-quality starter project for iOS/macOS developer
 - Xcode 16+ (developed against Xcode 26)
 - [XcodeGen](https://github.com/yonyz/XcodeGen) (`brew install xcodegen`) — the
   `.xcodeproj` is generated from `project.yml` and is **not** committed.
+- One Swift package dependency, resolved automatically:
+  [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) (global hotkey).
 
 ## Getting started
 
