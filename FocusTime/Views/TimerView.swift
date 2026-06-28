@@ -1,9 +1,12 @@
 import SwiftUI
+import SwiftData
 
 /// The main timer screen: a progress ring with the countdown and controls.
 struct TimerView: View {
     @Environment(TimerEngine.self) private var engine
     @Environment(AppSettings.self) private var settings
+    @Environment(SessionContext.self) private var sessionContext
+    @Query(sort: \Project.name) private var projects: [Project]
 
     var body: some View {
         VStack(spacing: 28) {
@@ -31,9 +34,29 @@ struct TimerView: View {
             sessionDots
 
             controls
+
+            focusContext
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Pick what the next completed work session is for: a project + optional note.
+    @ViewBuilder private var focusContext: some View {
+        @Bindable var context = sessionContext
+        VStack(spacing: 8) {
+            Picker("Project", selection: $context.selectedProject) {
+                Text("No Project").tag(Project?.none)
+                ForEach(projects) { project in
+                    Text(project.name).tag(Project?.some(project))
+                }
+            }
+            .labelsHidden()
+
+            TextField("What are you working on? (optional)", text: $context.label)
+                .textFieldStyle(.roundedBorder)
+        }
+        .frame(maxWidth: 280)
     }
 
     private var phaseHeader: some View {
@@ -100,4 +123,6 @@ struct TimerView: View {
     return TimerView()
         .environment(settings)
         .environment(TimerEngine(settings: settings))
+        .environment(SessionContext())
+        .modelContainer(for: [FocusSession.self, Project.self], inMemory: true)
 }

@@ -6,9 +6,12 @@ import Charts
 /// 7-day bar chart — all derived from persisted `FocusSession` records.
 struct StatsView: View {
     @Query(sort: \FocusSession.endedAt, order: .reverse) private var sessions: [FocusSession]
+    @Query(sort: \Project.name) private var projects: [Project]
+    @State private var filter: Project?
 
     var body: some View {
-        let records = sessions.map(\.record)
+        let filtered = filter.map { f in sessions.filter { $0.project?.id == f.id } } ?? sessions
+        let records = filtered.map(\.record)
         let now = Date()
         let today = Stats.count(on: now, in: records)
         let streak = Stats.currentStreak(records, asOf: now)
@@ -17,6 +20,17 @@ struct StatsView: View {
 
         ScrollView {
             VStack(spacing: 24) {
+                if !projects.isEmpty {
+                    Picker("Project", selection: $filter) {
+                        Text("All Projects").tag(Project?.none)
+                        ForEach(projects) { project in
+                            Text(project.name).tag(Project?.some(project))
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .labelsHidden()
+                }
+
                 HStack(spacing: 16) {
                     statCard(title: "Today", value: "\(today)", systemImage: "checkmark.circle.fill", tint: .accentColor)
                     statCard(title: "Streak", value: "\(streak)d", systemImage: "flame.fill", tint: .orange)
@@ -79,5 +93,5 @@ struct StatsView: View {
 
 #Preview {
     StatsView()
-        .modelContainer(for: FocusSession.self, inMemory: true)
+        .modelContainer(for: [FocusSession.self, Project.self], inMemory: true)
 }
