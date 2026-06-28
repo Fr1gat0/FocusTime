@@ -39,6 +39,8 @@ targets:
         CODE_SIGN_ENTITLEMENTS: FocusTime/FocusTime.entitlements
         ENABLE_HARDENED_RUNTIME: YES
         SWIFT_STRICT_CONCURRENCY: complete
+        # Use the red AccentColor asset as the app-wide accent (matches the icon).
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
   FocusTimeTests:
     type: bundle.unit-test

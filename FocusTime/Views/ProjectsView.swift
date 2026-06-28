@@ -62,27 +62,10 @@ private struct ProjectRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Menu {
-                ForEach(ProjectPalette.hexes, id: \.self) { hex in
-                    Button {
-                        project.colorHex = hex
-                        try? context.save()
-                    } label: {
-                        Label(
-                            hex,
-                            systemImage: project.colorHex == hex ? "checkmark.circle.fill" : "circle.fill"
-                        )
-                    }
-                }
-            } label: {
-                Circle()
-                    .fill(Color(hex: project.colorHex))
-                    .frame(width: 16, height: 16)
-            }
-            .menuStyle(.borderlessButton)
-            .menuIndicator(.hidden)
-            .fixedSize()
-            .accessibilityLabel("Project color")
+            Circle()
+                .fill(Color(hex: project.colorHex))
+                .frame(width: 14, height: 14)
+                .accessibilityLabel("Project color")
 
             TextField("Name", text: $project.name)
                 .textFieldStyle(.plain)
@@ -95,6 +78,20 @@ private struct ProjectRow: View {
                 .monospacedDigit()
                 .accessibilityLabel("\(project.completedWorkCount) sessions")
         }
+        .contextMenu {
+            Picker("Color", selection: colorBinding) {
+                ForEach(ProjectPalette.hexes, id: \.self) { hex in
+                    Text(hex).tag(hex)
+                }
+            }
+        }
+    }
+
+    private var colorBinding: Binding<String> {
+        Binding(
+            get: { project.colorHex },
+            set: { project.colorHex = $0; try? context.save() }
+        )
     }
 }
 

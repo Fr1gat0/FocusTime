@@ -27,7 +27,16 @@ struct FocusTimeApp: App {
         } else {
             let created: ModelContainer
             do {
+                #if DEBUG
+                // Screenshot/demo mode: in-memory store seeded with sample data,
+                // so it never persists or touches real user data.
+                let seeding = ProcessInfo.processInfo.environment["FT_SEED"] != nil
+                let config = ModelConfiguration(isStoredInMemoryOnly: seeding)
+                created = try ModelContainer(for: FocusSession.self, Project.self, configurations: config)
+                if seeding { DebugSeed.seed(created.mainContext) }
+                #else
                 created = try ModelContainer(for: FocusSession.self, Project.self)
+                #endif
             } catch {
                 fatalError("Failed to create ModelContainer: \(error)")
             }
